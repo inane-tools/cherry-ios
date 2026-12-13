@@ -7,9 +7,10 @@ a free Apple ID. It needs no Mac and no paid Apple Developer Program.
 **Goal of the PoC:** sign in to YouTube Music and play a track that keeps
 playing in the background and on the lock screen.
 
-**State:** builds in Actions (run #1 on 2026-12-13 compiled the Swift code and
-produced an unsigned `.ipa`), but nothing has run on an iPhone yet. See
-[Known gaps](#known-gaps).
+**State (2026-12-13):** runs on an iPhone, installed from Xcode. The goal is
+met: sign-in works, and music plays on in the background and on the lock
+screen, including the next track. See [Tried on an iPhone](#tried-on-an-iphone)
+and [Known gaps](#known-gaps).
 
 ## How it works
 
@@ -147,25 +148,43 @@ console errors, but it needs a Mac.
 
 ## Known gaps
 
-**Untested on a device (it builds, but no iPhone has run it yet):**
+### Tried on an iPhone
 
-- Whether WebKit plays `<audio>` from the custom `cherry-media:` scheme with
-  `crossorigin="anonymous"`. Capacitor serves its own files through the same
-  mechanism (including video byte ranges), so it should work. **If it does
-  not:** the fallback is a small Cherry change so that `mediaProxyUrl` returns
-  the googlevideo URL unchanged on iOS. That plays without the relay, but the
-  visualizer can no longer read the audio, and the range probes in
-  `streams.ts` would be CORS-blocked (they fail open).
-- Whether the next track starts while the phone is locked. That depends on
-  WebKit allowing `play()` on a new `src` in the background with an active
-  playback session. Usually yes, but unverified here.
+First run on 2026-12-13, built and installed from Xcode on a Mac:
+
+- **Works:** sign-in. Playback through `cherry-media://`. Playback goes on
+  in the background and with the phone locked, and the next track starts by
+  itself. The lock screen shows the right title, artist and art.
+- **Fixed in the shell, not yet re-tested on the phone:**
+  - The player's fullscreen button crashed the app. Element fullscreen is now
+    off on iPhone (`CherryBridgeViewController.swift`), so the button shows
+    Cherry's "Could not change fullscreen" error instead.
+  - Sign-in once opened the YouTube Music app (a universal link). The sign-in
+    sheet now loads such links itself (`LoginViewController.swift`).
+- **Needs changes in Cherry** (its `src/lib/desktop/mediaSession.ts`,
+  `event.ts` and `app/services/osStatus.ts`):
+  - **Lock-screen controls** sometimes show ±seconds buttons. That is iOS
+    swapping previous/next for skip buttons, because Cherry registers
+    `seekforward`/`seekbackward` handlers. Leave them out on iOS.
+  - **Lock-screen controls disabled most of the time:** the cause is unknown.
+    One contributor: after a minute of pause Cherry clears the OS media
+    session on purpose (`PAUSE_CLEAR_MS`), which on a phone removes the
+    lock-screen controls. That doesn't explain controls disabled while
+    playing; investigate with Safari Web Inspector on the Mac.
+  - **Low-quality art:** Cherry sends `bestThumbnail(…, 512)`, which never
+    upscales, and song lists often carry only 60–120 px thumbnails. Use
+    `hiResThumbnail` (already used by the big player) for the media session.
+    That would help Windows and macOS too.
+  - The fullscreen button could be hidden when `document.fullscreenEnabled`
+    is false, instead of showing an error.
 
 **Known limits:**
 
 - **Layout:** Cherry is a desktop layout (its desktop window is at least
   460 px wide). In iPhone portrait (about 390 px), expect a cramped or
-  clipped UI. Landscape is roomier. A phone layout would need work in Cherry
-  itself.
+  clipped UI. Landscape is roomier. Planned: a phone layout (navigation,
+  player, safe areas) built in Cherry and switched on for iOS, sharing all
+  of Cherry's services, rather than a fork of the renderer.
 - **Google sign-in in a web view:** Google sometimes refuses sign-in in
   embedded browsers ("This browser or app may not be secure"). The sheet
   sends the phone's own Safari User-Agent to avoid that, but Google can still

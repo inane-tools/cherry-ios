@@ -10,6 +10,14 @@ class CherryBridgeViewController: CAPBridgeViewController {
     override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let configuration = super.webViewConfiguration(for: instanceConfiguration)
         configuration.setURLSchemeHandler(mediaHandler, forURLScheme: "cherry-media")
+        // Capacitor turns on the element Fullscreen API, which iPhone Safari
+        // does not offer. With it on, Cherry's player fullscreen button crashed
+        // the app on an iPhone (most likely inside WebKit's fullscreen code).
+        // Off, `requestFullscreen` is missing, and the button's own error
+        // handling shows "Could not change fullscreen" instead. iPad keeps it.
+        if UIDevice.current.userInterfaceIdiom == .phone {
+            configuration.preferences.isElementFullscreenEnabled = false
+        }
         return configuration
     }
 

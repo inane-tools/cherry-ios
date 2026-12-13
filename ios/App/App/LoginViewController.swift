@@ -55,8 +55,16 @@ final class LoginViewController: UIViewController, WKNavigationDelegate, WKUIDel
                  decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
         let mainFrame = action.targetFrame?.isMainFrame ?? true
         if !mainFrame || action.request.url?.scheme == "about" { decisionHandler(.allow); return }
-        decisionHandler(Self.valid(action.request.url) ? .allow : .cancel)
+        decisionHandler(Self.valid(action.request.url) ? Self.allowWithoutAppLink : .cancel)
     }
+
+    /// WebKit's `_WKNavigationActionPolicyAllowWithoutTryingAppLink`
+    /// (`allow + 2`): load the page here instead of handing a music.youtube.com
+    /// universal link to the YouTube Music app, which took over sign-in once.
+    /// The value is private to WebKit (not App Store safe), which a sideloaded
+    /// build can live with.
+    private static let allowWithoutAppLink =
+        WKNavigationActionPolicy(rawValue: WKNavigationActionPolicy.allow.rawValue + 2) ?? .allow
 
     // Pop-ups open in place when allowed, like setWindowOpenHandler on desktop.
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
