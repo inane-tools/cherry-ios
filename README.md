@@ -5,10 +5,9 @@ the desktop YouTube Music client. It wraps Cherry's unchanged Svelte renderer
 (the `cherry/` submodule) in Capacitor. It is built as an unsigned `.ipa` on
 GitHub Actions and sideloaded with SideStore and a free Apple ID.
 
-**Status (2026-12-13):** written, not yet built or run. Bridge tests pass on
-Windows (`npm test`, 79 tests), and the web build and `cap sync ios` work. The
-native build and any on-device behaviour are untested until the first Actions
-run.
+**Status (2026-12-13):** builds, not yet run on a phone. The first Actions run
+(#1) compiled the Swift code and produced an unsigned `.ipa` (13.7 MB), and
+the 79 bridge tests pass. Nothing has been tried on an iPhone yet.
 
 Everything else is in [docs/IOS.md](docs/IOS.md): how it works, how to build,
 how to install with SideStore, and the known gaps.

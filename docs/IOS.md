@@ -7,9 +7,9 @@ a free Apple ID. It needs no Mac and no paid Apple Developer Program.
 **Goal of the PoC:** sign in to YouTube Music and play a track that keeps
 playing in the background and on the lock screen.
 
-**State:** written on Windows and not yet built or run. Nothing here has run
-on an iPhone, and the Swift code has not been compiled yet. The first
-Actions run is the first compile. See [Known gaps](#known-gaps).
+**State:** builds in Actions (run #1 on 2026-12-13 compiled the Swift code and
+produced an unsigned `.ipa`), but nothing has run on an iPhone yet. See
+[Known gaps](#known-gaps).
 
 ## How it works
 
@@ -147,11 +147,8 @@ console errors, but it needs a Mac.
 
 ## Known gaps
 
-**Untested (no Mac or iPhone was available):**
+**Untested on a device (it builds, but no iPhone has run it yet):**
 
-- Whether the Swift compiles. The first Actions run will tell. The
-  likely spots are Capacitor 9 API names in `CherryBridgeViewController.swift`
-  and `CherryNativePlugin.swift`.
 - Whether WebKit plays `<audio>` from the custom `cherry-media:` scheme with
   `crossorigin="anonymous"`. Capacitor serves its own files through the same
   mechanism (including video byte ranges), so it should work. **If it does
