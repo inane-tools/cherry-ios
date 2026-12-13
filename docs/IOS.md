@@ -7,7 +7,7 @@ a free Apple ID. It needs no Mac and no paid Apple Developer Program.
 **Goal of the PoC:** sign in to YouTube Music and play a track that keeps
 playing in the background and on the lock screen.
 
-**State (2026-12-13):** runs on an iPhone, installed from Xcode. The goal is
+**State (2026-12-13):** runs on an iPhone (sideloaded). The goal is
 met: sign-in works, and music plays on in the background and on the lock
 screen, including the next track. See [Tried on an iPhone](#tried-on-an-iphone)
 and [Known gaps](#known-gaps).
@@ -167,7 +167,7 @@ console errors, but it needs a Mac.
 
 ### Tried on an iPhone
 
-First run on 2026-12-13, built and installed from Xcode on a Mac:
+First runs on an iPhone, 2026-12-13:
 
 - **Works:** sign-in. Playback through `cherry-media://`. Playback goes on
   in the background and with the phone locked, and the next track starts by
@@ -178,20 +178,27 @@ First run on 2026-12-13, built and installed from Xcode on a Mac:
     Cherry's "Could not change fullscreen" error instead.
   - Sign-in once opened the YouTube Music app (a universal link). The sign-in
     sheet now loads such links itself (`LoginViewController.swift`).
-- **Needs changes in Cherry** (its `src/lib/desktop/mediaSession.ts`,
-  `event.ts` and `app/services/osStatus.ts`):
-  - **Lock-screen controls** sometimes show ±seconds buttons. That is iOS
-    swapping previous/next for skip buttons, because Cherry registers
-    `seekforward`/`seekbackward` handlers. Leave them out on iOS.
+- **Fixed in the shell, after the second run** (`bridge/mediaSession.ts`,
+  not yet re-tested on the phone):
+  - The lock screen sometimes showed ±seconds buttons. iOS swaps
+    previous/next for skip buttons whenever `seekforward`/`seekbackward`
+    handlers exist, and Cherry registers them for desktop media keys. The
+    bridge now turns those two registrations into "no handler", so the
+    track buttons stay.
+  - Lock-screen art was low quality. Cherry sends `bestThumbnail(…, 512)`,
+    which never upscales, and song lists often carry only 60–120 px
+    thumbnails. The bridge rewrites Google image-CDN artwork to 1024 px
+    (`=w1024-h1024`) as it is set. ytimg.com video stills are left alone.
+- **Better fixed in Cherry later** (desktop would benefit too):
   - **Lock-screen controls disabled most of the time:** the cause is unknown.
     One contributor: after a minute of pause Cherry clears the OS media
-    session on purpose (`PAUSE_CLEAR_MS`), which on a phone removes the
-    lock-screen controls. That doesn't explain controls disabled while
-    playing; investigate with Safari Web Inspector on the Mac.
-  - **Low-quality art:** Cherry sends `bestThumbnail(…, 512)`, which never
-    upscales, and song lists often carry only 60–120 px thumbnails. Use
-    `hiResThumbnail` (already used by the big player) for the media session.
-    That would help Windows and macOS too.
+    session on purpose (`PAUSE_CLEAR_MS` in `osStatus.ts`), which on a phone
+    removes the lock-screen controls. That doesn't explain controls disabled
+    while playing; re-check after the button fix above, then investigate with
+    Safari Web Inspector on a Mac.
+  - The art upscaling belongs in Cherry's `osStatus.ts` (`hiResThumbnail`),
+    which would also sharpen the Windows and macOS media cards; the bridge
+    tweak can then go.
   - The fullscreen button could be hidden when `document.fullscreenEnabled`
     is false, instead of showing an error.
 
