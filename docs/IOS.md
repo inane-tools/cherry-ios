@@ -132,6 +132,23 @@ Limits of a free Apple ID:
 To update Cherry, run the workflow again and install the new `.ipa` over the
 old one in SideStore.
 
+### AltStore instead (what is in use now)
+
+AltStore (classic, with AltServer on the Windows PC) installs the same
+unsigned `.ipa`: **My Apps → +** in AltStore. Setup and requirements are at
+<https://faq.altstore.io>. The free Apple ID limits are the same (7 days,
+3 apps including AltStore). The difference from SideStore is refreshing:
+AltStore re-signs through AltServer, so the PC must be running AltServer on
+the same Wi-Fi at least once every 7 days.
+
+### Later: a paid developer account
+
+With the Apple Developer Program (€99/year), apps last 365 days, the 3-app
+limit goes away, and TestFlight becomes possible. The workflow could then
+sign and upload builds itself, with the signing certificate and an App Store
+Connect API key as repository secrets. The current workflow stays as it is
+until then.
+
 ## Trying the PoC
 
 1. Open Cherry. It starts on the welcome screen (anonymous browsing works).
