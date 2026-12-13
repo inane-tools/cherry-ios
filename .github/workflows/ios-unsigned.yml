@@ -1,0 +1,91 @@
+# Builds an UNSIGNED Cherry.ipa for sideloading with SideStore (docs/IOS.md).
+# SideStore signs it on the phone with the user's free Apple ID, so no
+# certificates or secrets are needed here. Manual trigger only.
+name: iOS unsigned build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            cherry/package-lock.json
+
+      - name: Install
+        run: |
+          npm ci
+          npm ci --prefix cherry
+        env:
+          # Cherry's Electron binary is not needed to build its renderer.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+
+      - name: Test the bridge
+        run: npm test
+
+      - name: Build the web app and sync it into Xcode
+        run: |
+          npm run build
+          npx cap sync ios
+
+      - name: Build App.app without code signing
+        run: |
+          mkdir -p build
+          if ! xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build > build/xcodebuild.log 2>&1; then
+            grep -E 'error:' build/xcodebuild.log | head -40
+            tail -60 build/xcodebuild.log
+            exit 1
+          fi
+          tail -3 build/xcodebuild.log
+
+      - name: Package Cherry.ipa
+        run: |
+          app=build/DerivedData/Build/Products/Release-iphoneos/App.app
+          test -d "$app"
+          mkdir -p build/ipa/Payload
+          cp -R "$app" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Cherry-unsigned.ipa Payload)
+          ls -l build/Cherry-unsigned.ipa
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Cherry-ios-unsigned-${{ github.run_number }}
+          path: build/Cherry-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: xcodebuild-log-${{ github.run_number }}
+          path: build/xcodebuild.log
+          if-no-files-found: ignore

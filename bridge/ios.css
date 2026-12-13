@@ -1,0 +1,21 @@
+/* Cherry's shell fills #app; on iPhone keep #app clear of the notch, the
+   Dynamic Island and the home indicator. `cherry-ios` is set by the bridge. */
+html.cherry-ios #app {
+  position: fixed;
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+  bottom: env(safe-area-inset-bottom);
+  left: env(safe-area-inset-left);
+  height: auto;
+}
+html.cherry-ios,
+html.cherry-ios body {
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+/* iPhone user agents say "like Mac OS X", so Cherry's isMacDesktop() is true
+   and the shell reserves room for macOS traffic lights. There are none here. */
+html.cherry-ios .cherry-shell.macos {
+  --mac-controls-width: 0px;
+  --mac-titlebar-inset: 8px;
+}

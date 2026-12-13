@@ -1,0 +1,26 @@
+{
+  "name": "cherry-ios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cherry for iOS: a Capacitor shell around Cherry's Svelte renderer (proof of concept)",
+  "type": "module",
+  "scripts": {
+    "cherry:install": "npm ci --prefix cherry",
+    "build": "node scripts/build-web.mjs",
+    "sync": "npm run build && cap sync ios",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/preferences": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.9.2",
+    "vitest": "^5.0.3"
+  }
+}

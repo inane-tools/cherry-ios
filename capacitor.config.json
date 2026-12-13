@@ -1,0 +1,10 @@
+{
+  "appId": "tools.inane.cherry.ios",
+  "appName": "Cherry",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

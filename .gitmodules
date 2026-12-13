@@ -1,0 +1,3 @@
+[submodule "cherry"]
+	path = cherry
+	url = https://github.com/inane-tools/cherry.git
